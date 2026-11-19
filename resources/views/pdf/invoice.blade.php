@@ -68,7 +68,7 @@
     }
 
     .company-info {
-        line-height: 1.3;
+        line-height: 1;
         font-size: 9px;
     }
 
@@ -137,7 +137,7 @@
     .details th,
     .details td {
         border: 1px solid #aaa;
-        padding: 4px 4px;
+        padding: 1px 4px;
     }
 
     .details th {
@@ -145,8 +145,8 @@
         text-align: center;
         font-weight: bold;
         font-size: 9px;
-        padding-top: 5px;
-        padding-bottom: 5px;
+        padding-top: 3px;
+        padding-bottom: 3px;
     }
 
     .details td {
@@ -210,7 +210,7 @@
     .summary-area th,
     .summary-area td {
         border-bottom: 1px solid #ccc;
-        padding: 5px 7px;
+        padding: 2px 7px;
     }
 
     .summary-area th {
@@ -258,20 +258,6 @@
         border-collapse: collapse;
     }
 
-    .bank-table th,
-    .bank-table td {
-        border: none;
-        padding: 2px 4px 2px 0;
-        text-align: left;
-        vertical-align: top;
-        line-height: 1.4;
-    }
-
-    .bank-table th {
-        width: 30%;
-        font-weight: normal;
-        color: #555;
-    }
 
     .section-title {
         font-size: 10px;
@@ -414,10 +400,6 @@
                     現場名
                 </th>
 
-                <th class="name-col">
-                    品名
-                </th>
-
                 <th class="quantity-col">
                     数量
                 </th>
@@ -450,12 +432,7 @@
 
                 {{-- 現場名 --}}
                 <td>
-                    {{ $detail->site->name ?? '-' }}
-                </td>
-
-                {{-- 品名 --}}
-                <td>
-                    {{ $detail->description }}
+                    {{ str_replace(['(常用)', '（常用）'], '', $detail->description) }}
                 </td>
 
                 {{-- 数量 --}}
@@ -498,35 +475,51 @@
     </table>
 
 
+    @php
+    $taxableAmount = $invoice->details
+    ->where('tax_type', 'taxable')
+    ->sum('amount');
+
+    $exemptAmount = $invoice->details
+    ->where('tax_type', 'exempt')
+    ->sum('amount');
+    @endphp
+
     {{-- =========================
-         集計
-    ========================= --}}
+     集計
+========================= --}}
     <div class="summary-area">
 
         <table>
 
             <tr>
-
                 <th>
-                    小計
+                    課税対象
                 </th>
 
                 <td>
-                    ¥{{ number_format($invoice->subtotal) }}
+                    ¥{{ number_format($taxableAmount) }}
                 </td>
-
             </tr>
 
             <tr>
-
                 <th>
-                    消費税
+                    非課税対象
+                </th>
+
+                <td>
+                    ¥{{ number_format($exemptAmount) }}
+                </td>
+            </tr>
+
+            <tr>
+                <th>
+                    消費税（10％）
                 </th>
 
                 <td>
                     ¥{{ number_format($invoice->tax) }}
                 </td>
-
             </tr>
 
             <tr class="summary-total">
@@ -546,6 +539,7 @@
     </div>
 
 
+
     {{-- =========================
          振込先・備考
     ========================= --}}
@@ -560,44 +554,29 @@
                     お振込先
                 </div>
 
-                <table class="bank-table">
-
-                    @if(!empty($invoice->company->bank_name))
-                    <tr>
-                        <th>銀行名</th>
-                        <td>{{ $invoice->company->bank_name }}</td>
-                    </tr>
-                    @endif
-
-                    @if(!empty($invoice->company->branch_name))
-                    <tr>
-                        <th>支店名</th>
-                        <td>{{ $invoice->company->branch_name }}</td>
-                    </tr>
-                    @endif
-
-                    @if(!empty($invoice->company->account_type))
-                    <tr>
-                        <th>口座種別</th>
-                        <td>{{ $invoice->company->account_type }}</td>
-                    </tr>
-                    @endif
-
-                    @if(!empty($invoice->company->account_number))
-                    <tr>
-                        <th>口座番号</th>
-                        <td>{{ $invoice->company->account_number }}</td>
-                    </tr>
-                    @endif
-
-                    @if(!empty($invoice->company->account_name))
-                    <tr>
-                        <th>口座名義</th>
-                        <td>{{ $invoice->company->account_name }}</td>
-                    </tr>
-                    @endif
-
-                </table>
+                <div class="bank-table">
+                    <p>
+                        @if(!empty($invoice->company->bank_name))
+                        {{ $invoice->company->bank_name }}
+                        @endif
+                        &nbsp;&nbsp;
+                        @if(!empty($invoice->company->branch_name))
+                        {{ $invoice->company->branch_name }}
+                        @endif
+                        <br>
+                        @if(!empty($invoice->company->account_type))
+                        {{ $invoice->company->account_type }}
+                        @endif
+                        &nbsp;&nbsp;
+                        @if(!empty($invoice->company->account_number))
+                        {{ $invoice->company->account_number }}
+                        @endif
+                        <br>
+                        @if(!empty($invoice->company->account_name))
+                        {{ $invoice->company->account_name }}
+                        @endif
+                    </p>
+                </div>
 
             </td>
 

@@ -33,12 +33,13 @@ class ClientController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|max:255',
+            'postal_code' => 'nullable|string|max:10',
             'address' => 'nullable|string|max:1000',
         ]);
 
-        Client::create($request->all());
+        Client::create($validated);
 
         return redirect()
             ->route('clients.index')
@@ -58,12 +59,13 @@ class ClientController extends Controller
      */
     public function update(Request $request, Client $client)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|max:255',
+            'postal_code' => 'nullable|string|max:10',
             'address' => 'nullable|string|max:1000',
         ]);
 
-        $client->update($request->all());
+        $client->update($validated);
 
         return redirect()
             ->route('clients.index')

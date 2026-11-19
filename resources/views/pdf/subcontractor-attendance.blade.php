@@ -194,7 +194,7 @@
 
                 @endphp
 
-                <tr>
+                <tr style="{{ $loop->even ? 'background-color: #F2F2F2;' : 'background-color: #FFFFFF;' }}">
 
                     <td class="center {{ $rowClass }}">
 

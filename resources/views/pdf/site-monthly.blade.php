@@ -55,6 +55,25 @@
     .stamp td {
         height: 45px;
     }
+
+    /* 見出し */
+    table th {
+        background-color: #D9D9D9;
+        color: #222222;
+        font-weight: bold;
+    }
+
+    /* 明細行の交互色 */
+    table.report tbody tr:nth-child(even),
+    table:not(.report):not(.info):not(.summary):not(.stamp) tbody tr:nth-child(even) {
+        background-color: #F2F2F2;
+    }
+
+    /* 合計行 */
+    table.report tfoot tr {
+        background-color: #D9D9D9;
+        font-weight: bold;
+    }
 </style>
 
 @endpush
@@ -395,7 +414,7 @@
 
     </tr>
 
-    <tr>
+    <tr style="background-color: #F2F2F2;">
 
         <td class="center">
 

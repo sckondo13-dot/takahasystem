@@ -16,7 +16,21 @@
                 <label class="block mb-1">名前</label>
                 <input type="text"
                     name="name"
-                    class="w-full border rounded p-2">
+                    class="w-full border rounded p-2"
+                    value="{{ old('name') }}">
+            </div>
+
+            {{-- 郵便番号 --}}
+            <div>
+                <label class="block mb-1">
+                    郵便番号
+                </label>
+
+                <input type="text"
+                    name="postal_code"
+                    class="w-full border rounded p-2"
+                    value="{{ old('postal_code') }}"
+                    placeholder="例：060-0001">
             </div>
 
             <div>
@@ -28,11 +42,10 @@
                     name="address"
                     class="border rounded w-full"
                     rows="2"
-                    placeholder="例：北海道札幌市○○区○○1-2-3"></textarea>
+                    placeholder="例：北海道札幌市○○区○○1-2-3">{{ old('address') }}</textarea>
             </div>
 
             @php
-
             $fields = [
             'demolition_unit_price' => '解体単価',
             'heavy_equipment_unit_price' => '重機単価',
@@ -42,13 +55,10 @@
             'truck_unit_price' => 'トラック単価',
             'unic_unit_price' => 'ユニック単価',
             ];
-
             @endphp
 
             @foreach($fields as $field => $label)
-
             <div>
-
                 <label class="block mb-1">
                     {{ $label }}
                 </label>
@@ -56,16 +66,12 @@
                 <input type="number"
                     name="{{ $field }}"
                     class="w-full border rounded p-2"
-                    value="0">
-
+                    value="{{ old($field, 0) }}">
             </div>
-
             @endforeach
 
             <button class="bg-blue-600 text-white px-5 py-2 rounded">
-
                 登録
-
             </button>
 
         </form>

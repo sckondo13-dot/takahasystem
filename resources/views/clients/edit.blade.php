@@ -9,15 +9,30 @@
         <form action="{{ route('clients.update', $client) }}"
             method="POST"
             class="space-y-5">
+
             @method('PUT')
             @csrf
 
             <div>
                 <label class="block mb-1">名前</label>
+
                 <input type="text"
                     name="name"
                     class="w-full border rounded p-2"
                     value="{{ old('name', $client->name) }}">
+            </div>
+
+            {{-- 郵便番号 --}}
+            <div>
+                <label class="block mb-1">
+                    郵便番号
+                </label>
+
+                <input type="text"
+                    name="postal_code"
+                    class="w-full border rounded p-2"
+                    value="{{ old('postal_code', $client->postal_code) }}"
+                    placeholder="例：060-0001">
             </div>
 
             <div>
@@ -33,7 +48,6 @@
             </div>
 
             @php
-
             $fields = [
             'demolition_unit_price' => '解体単価',
             'heavy_equipment_unit_price' => '重機単価',
@@ -43,13 +57,10 @@
             'truck_unit_price' => 'トラック単価',
             'unic_unit_price' => 'ユニック単価',
             ];
-
             @endphp
 
             @foreach($fields as $field => $label)
-
             <div>
-
                 <label class="block mb-1">
                     {{ $label }}
                 </label>
@@ -58,9 +69,7 @@
                     name="{{ $field }}"
                     class="w-full border rounded p-2"
                     value="{{ old($field, $client->$field) }}">
-
             </div>
-
             @endforeach
 
             <a
@@ -70,9 +79,7 @@
             </a>
 
             <button class="bg-blue-600 text-white px-5 py-2 rounded">
-
                 更新
-
             </button>
 
         </form>

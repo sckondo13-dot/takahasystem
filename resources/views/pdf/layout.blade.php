@@ -38,7 +38,7 @@
 
         th {
             border: 0.6px solid #555;
-            background: #f2f2f2;
+            background-color: #D9D9D9;
             padding: 3px;
             font-weight: bold;
         }

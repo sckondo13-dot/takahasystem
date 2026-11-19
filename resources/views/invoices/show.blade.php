@@ -202,7 +202,18 @@
         </div>
 
 
+
         {{-- 金額 --}}
+        @php
+        $taxableAmount = $invoice->details
+        ->where('tax_type', 'taxable')
+        ->sum('amount');
+
+        $exemptAmount = $invoice->details
+        ->where('tax_type', 'exempt')
+        ->sum('amount');
+        @endphp
+
         <div class="border rounded p-5 mb-6">
 
             <h2 class="text-lg font-bold mb-4">
@@ -213,30 +224,40 @@
 
                 <tbody>
 
+                    {{-- 課税対象 --}}
                     <tr>
-
                         <th class="border p-3 text-left bg-gray-50">
-                            小計
+                            課税対象
                         </th>
 
                         <td class="border p-3 text-right">
-                            {{ number_format($invoice->subtotal) }} 円
+                            {{ number_format($taxableAmount) }} 円
                         </td>
-
                     </tr>
 
+                    {{-- 非課税対象 --}}
                     <tr>
-
                         <th class="border p-3 text-left bg-gray-50">
-                            消費税
+                            非課税対象
+                        </th>
+
+                        <td class="border p-3 text-right">
+                            {{ number_format($exemptAmount) }} 円
+                        </td>
+                    </tr>
+
+                    {{-- 消費税 --}}
+                    <tr>
+                        <th class="border p-3 text-left bg-gray-50">
+                            消費税（10％）
                         </th>
 
                         <td class="border p-3 text-right">
                             {{ number_format($invoice->tax) }} 円
                         </td>
-
                     </tr>
 
+                    {{-- 合計 --}}
                     <tr class="font-bold text-lg">
 
                         <th class="border p-3 text-left bg-gray-100">
@@ -254,6 +275,7 @@
             </table>
 
         </div>
+
 
 
         {{-- 備考 --}}

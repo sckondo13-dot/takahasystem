@@ -1,5 +1,15 @@
 @extends('pdf.layout')
 
+@push('style')
+<style>
+    /* 表の見出し */
+    th {
+        background-color: #D9D9D9;
+        color: #222;
+        font-weight: bold;
+    }
+</style>
+@endpush
 @section('content')
 
 <body>
@@ -194,7 +204,7 @@
 
                 @endphp
 
-                <tr>
+                <tr style="{{ $loop->even ? 'background-color: #F2F2F2;' : 'background-color: #FFFFFF;' }}">
 
                     <td class="center {{ $rowClass }}">
 
@@ -448,7 +458,7 @@
 
                     @foreach($fixedAllowances as $allowance)
 
-                    <tr>
+                    <tr style="background-color: {{ $loop->even ? '#F2F2F2' : '#FFFFFF' }};">
 
                         <td class="left">
 

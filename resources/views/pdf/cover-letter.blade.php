@@ -99,7 +99,7 @@
          <div>{{ $invoice->client->address ?? '' }}</div>
 
          <div class="recipient-name">
-             {{ $invoice->client->name ?? '' }}　様
+             {{ $invoice->client->name ?? '' }}　御中
          </div>
      </div>
 

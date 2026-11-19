@@ -9,6 +9,7 @@ class Client extends Model
 {
     protected $fillable = [
         'name',
+        'postal_code',
         'address',
         'demolition_unit_price',
         'heavy_equipment_unit_price',
