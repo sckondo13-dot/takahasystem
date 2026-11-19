@@ -75,6 +75,14 @@ class InvoiceController extends Controller
     {
         $clients = Client::orderBy('name')->get();
 
+        // 発行元会社一覧
+        $companies = Company::orderBy('id')->get();
+
+        // 初期選択は会社ID 1
+        $defaultCompanyId = Company::where('id', 1)->exists()
+            ? 1
+            : null;
+
         $invoiceDate = now()->toDateString();
 
         $paymentDue = now()
@@ -86,6 +94,8 @@ class InvoiceController extends Controller
 
         return view('invoices.create', compact(
             'clients',
+            'companies',
+            'defaultCompanyId',
             'invoiceDate',
             'paymentDue',
             'invoiceMonth'
@@ -103,7 +113,10 @@ class InvoiceController extends Controller
                 'required',
                 'exists:clients,id',
             ],
-
+            'company_id' => [
+                'required',
+                'exists:companies,id',
+            ],
             'month' => [
                 'required',
                 'date_format:Y-m',
@@ -199,12 +212,9 @@ class InvoiceController extends Controller
             'cover_letters.*' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $company = Company::firstOrFail();
-
         $invoice = DB::transaction(function () use (
             $request,
-            $validated,
-            $company
+            $validated
         ) {
             /*
          * 請求番号を発行
@@ -280,7 +290,7 @@ class InvoiceController extends Controller
          * 請求書を保存
          */
             $invoice = Invoice::create([
-                'company_id' => $company->id,
+                'company_id' => $validated['company_id'],
                 'client_id' => $validated['client_id'],
                 'site_id' => null,
                 'invoice_no' => $invoiceNo,

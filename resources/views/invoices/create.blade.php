@@ -201,6 +201,48 @@
 
                 </div>
 
+                {{-- 発行元会社（銀行名） --}}
+                <div class="mt-8">
+
+                    <label
+                        for="company_id"
+                        class="block font-medium mb-1">
+
+                        振込先銀行
+                        <span class="text-red-500">*</span>
+
+                    </label>
+
+                    <select
+                        id="company_id"
+                        name="company_id"
+                        required
+                        class="border rounded w-full px-3 py-2">
+
+                        @foreach ($companies as $company)
+
+                        <option
+                            value="{{ $company->id }}"
+                            @selected(
+                            old('company_id', $defaultCompanyId)==$company->id
+                            )>
+
+                            {{ $company->bank_name }}
+
+                        </option>
+
+                        @endforeach
+
+                    </select>
+
+                    @error('company_id')
+                    <p class="text-red-500 text-sm mt-1">
+                        {{ $message }}
+                    </p>
+                    @enderror
+
+                </div>
+
 
                 {{-- 備考 --}}
                 <div class="mt-8">
