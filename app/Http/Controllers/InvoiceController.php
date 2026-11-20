@@ -90,7 +90,10 @@ class InvoiceController extends Controller
             ->endOfMonth()
             ->toDateString();
 
-        $invoiceMonth = now()->format('Y-m');
+        // 請求日の前月を初期値にする
+        $invoiceMonth = Carbon::parse($invoiceDate)
+            ->subMonth()
+            ->format('Y-m');
 
         return view('invoices.create', compact(
             'clients',
@@ -297,6 +300,10 @@ class InvoiceController extends Controller
                 'invoice_type' => 'normal',
                 'title' => $validated['title'] ?? '請求書',
                 'invoice_date' => $validated['invoice_date'],
+                // 請求対象年月を保存
+                'invoice_month' => Carbon::createFromFormat('Y-m', $validated['month'])
+                    ->startOfMonth()
+                    ->toDateString(),
                 'payment_due' => $validated['payment_due'],
                 'subtotal' => $taxableTotal + $exemptTotal,
                 'tax' => $tax,
@@ -527,12 +534,12 @@ class InvoiceController extends Controller
 
         $clients = Client::orderBy('name')->get();
 
-        // 請求月は請求日の年月を初期値にする
-        $invoiceMonth = Carbon::parse($invoice->invoice_date)
-            ->format('Y-m');
+        // 保存されている請求月を取得
+        // 未設定の既存請求書は空欄にする
+        $invoiceMonth = $invoice->invoice_month
+            ? $invoice->invoice_month->format('Y-m')
+            : '';
 
-        // 既存の送付状情報が保存されている場合に備え、
-        // 後からデータを渡せるようにしておく
         $coverLetters = [];
 
         return view('invoices.edit', compact(
@@ -693,6 +700,10 @@ class InvoiceController extends Controller
                 'site_id' => null,
                 'title' => $validated['title'] ?? '請求書',
                 'invoice_date' => $validated['invoice_date'],
+                // 請求対象年月を更新
+                'invoice_month' => Carbon::createFromFormat('Y-m', $validated['month'])
+                    ->startOfMonth()
+                    ->toDateString(),
                 'payment_due' => $validated['payment_due'],
                 'subtotal' => $taxableTotal + $exemptTotal,
                 'tax' => $tax,

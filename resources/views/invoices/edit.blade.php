@@ -935,122 +935,68 @@
                     const rowIndex =
                         Number(row.dataset.index);
 
+
                     /*
-                    | 元の行を削除
+                    |--------------------------------------------------------------------------
+                    | 常用
+                    |--------------------------------------------------------------------------
+                    */
+
+                    /*
+                    | 元の選択行を削除
                     */
 
                     row.remove();
 
                     /*
-                    | 作業内容
+                    | 日報の全作業種別の売上を合算
                     */
 
-                    const workTypes =
-                        data.work_types ?? [];
+                    const workTypes = data.work_types ?? [];
 
-                    workTypes.forEach(function(workType) {
+                    const totalSales = workTypes.reduce(function(total, workType) {
+                        return total + (Number(workType.sales) || 0);
+                    }, 0);
 
-                        const sales =
-                            Number(workType.sales) || 0;
-                        /*
-                        | 売上0の作業は請求明細にしない
-                        */
+                    /*
+                    | 売上がある場合だけ「解体工事」の明細を1行作成
+                    */
 
-                        if (sales <= 0) {
-                            return;
-                        }
+                    if (totalSales > 0) {
 
-                        const newRow =
-                            addDetail(false);
+                        const newRow = addDetail(false);
 
-                        const siteSelect =
-                            newRow.querySelector(
-                                '.detail-site-select'
-                            );
+                        // 現場
+                        newRow.querySelector('.detail-site-select').value = site.id;
+                        newRow.querySelector('.detail-site-hidden').value = site.id;
 
-                        siteSelect.value =
-                            site.id;
+                        // 内容
+                        newRow.querySelector('.detail-description').value =
+                            `${site.name} 解体工事`;
 
-                        newRow.querySelector(
-                                '.detail-site-hidden'
-                            ).value =
-                            site.id;
+                        // 数量・単位
+                        newRow.querySelector('.detail-quantity').value = 1;
+                        newRow.querySelector('.detail-unit').value = '式';
 
-                        /*
-                        | 作業内容
-                        */
+                        // 合算した売上
+                        newRow.querySelector('.detail-unit-price').value =
+                            Math.round(totalSales);
 
-                        let workName =
-                            '解体工事';
+                        // 作業種別IDは設定しない
+                        newRow.querySelector('.detail-work-type-id').value = '';
 
-                        if (
-                            workType.name === '石綿'
-                        ) {
-                            workName =
-                                'アスベスト除去工事';
-                        }
+                        // 一括再計算用の区分
+                        newRow.querySelector('.detail-source-type').value = 'site_all';
 
-                        newRow.querySelector(
-                                '.detail-description'
-                            ).value =
-                            `${site.name} ${workName}`;
-
-                        /*
-                        | 数量
-                        */
-
-                        newRow.querySelector(
-                            '.detail-quantity'
-                        ).value = 1;
-
-                        /*
-                        | 単位
-                        */
-
-                        newRow.querySelector(
-                            '.detail-unit'
-                        ).value = '式';
-
-                        /*
-                        | 単価
-                        */
-
-                        newRow.querySelector(
-                                '.detail-unit-price'
-                            ).value =
-                            Math.round(sales);
-
-                        /*
-                        | 作業種別
-                        */
-
-                        newRow.querySelector(
-                                '.detail-work-type-id'
-                            ).value =
-                            workType.id;
-
-                        /*
-                        | source
-                        */
-
-                        newRow.querySelector(
-                                '.detail-source-type'
-                            ).value =
-                            'site';
-
-                        /*
-                        | 請負情報は非表示
-                        */
-
-                        newRow.querySelector(
-                            '.detail-contract-area'
-                        ).classList.add(
-                            'hidden'
-                        );
+                        // 請負情報は非表示
+                        newRow.querySelector('.detail-contract-area').classList.add('hidden');
 
                         recalculateRow(newRow);
+                    }
 
-                    });
+                    // 合計金額を更新
+                    recalculateTotals();
+
 
                     /*
                     |--------------------------------------------------------------------------

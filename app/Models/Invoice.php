@@ -17,6 +17,7 @@ class Invoice extends Model
         'invoice_type',
         'title',
         'invoice_date',
+        'invoice_month',
         'payment_due',
         'subtotal',
         'tax',
@@ -28,6 +29,7 @@ class Invoice extends Model
 
     protected $casts = [
         'invoice_date' => 'date',
+        'invoice_month' => 'date',
         'payment_due' => 'date',
         'subtotal' => 'integer',
         'tax' => 'integer',
@@ -61,8 +63,8 @@ class Invoice extends Model
             'invoice_daily_reports'
         );
     }
-    
-    public function coverLetters(): \Illuminate\Database\Eloquent\Relations\HasMany
+
+    public function coverLetters(): HasMany
     {
         return $this->hasMany(InvoiceCoverLetter::class)
             ->orderBy('sort_order')
