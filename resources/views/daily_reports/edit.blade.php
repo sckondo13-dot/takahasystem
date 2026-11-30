@@ -237,7 +237,7 @@
                                 <td class="border p-2">
 
                                     <input type="number"
-                                        step="0.5"
+                                        step="0.25"
                                         name="overtime_hours[]"
                                         class="w-24 border rounded p-2"
                                         value="{{ $detail->overtime_hours }}">
