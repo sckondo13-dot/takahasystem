@@ -1125,754 +1125,759 @@
                     recalculateTotals();
 
 
-                /*
-                |--------------------------------------------------------------------------
-                | 交通費
-                |--------------------------------------------------------------------------
-                */
+                    /*
+                    |--------------------------------------------------------------------------
+                    | 交通費
+                    |--------------------------------------------------------------------------
+                    */
 
-                const transportation =
-                    Number(data.transportation) || 0;
-
-
-                if (transportation > 0) {
-
-                    const newRow =
-                        addDetail(false);
+                    const transportation =
+                        Number(data.transportation) || 0;
 
 
-                    setupAutomaticCostRow(
-                        newRow,
-                        site,
-                        'transportation',
-                        '交通費',
-                        transportation
+                    if (transportation > 0) {
+
+                        const newRow =
+                            addDetail(false);
+
+
+                        setupAutomaticCostRow(
+                            newRow,
+                            site,
+                            'transportation',
+                            '交通費',
+                            transportation
+                        );
+                    }
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | 高速代
+                    |--------------------------------------------------------------------------
+                    */
+
+                    const expressway =
+                        Number(data.expressway) || 0;
+
+
+                    if (expressway > 0) {
+
+                        const newRow =
+                            addDetail(false);
+
+
+                        setupAutomaticCostRow(
+                            newRow,
+                            site,
+                            'expressway',
+                            '高速代',
+                            expressway
+                        );
+                    }
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | 駐車場代
+                    |--------------------------------------------------------------------------
+                    */
+
+                    const parking =
+                        Number(data.parking) || 0;
+
+
+                    if (parking > 0) {
+
+                        const newRow =
+                            addDetail(false);
+
+
+                        setupAutomaticCostRow(
+                            newRow,
+                            site,
+                            'parking',
+                            '駐車場代',
+                            parking
+                        );
+                    }
+
+
+                    updateDetailNumber();
+
+                    recalculateTotals();
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    alert(
+                        '現場情報の取得に失敗しました。'
                     );
                 }
 
+            }
 
-                /*
-                |--------------------------------------------------------------------------
-                | 高速代
-                |--------------------------------------------------------------------------
-                */
+            /*
+            自動生成された費用明細
+            --------------------------------------------------------------------------
+            */
 
-                const expressway =
-                    Number(data.expressway) || 0;
+            function setupAutomaticCostRow(
+                row,
+                site,
+                sourceType,
+                costName,
+                amount
+            ) {
+
+                row.querySelector(
+                        '.detail-site-select'
+                    ).value =
+                    site.id;
 
 
-                if (expressway > 0) {
+                row.querySelector(
+                        '.detail-site-hidden'
+                    ).value =
+                    site.id;
 
-                    const newRow =
-                        addDetail(false);
+
+                row.querySelector(
+                        '.detail-description'
+                    ).value =
+                    `${site.name} ${costName}`;
 
 
-                    setupAutomaticCostRow(
-                        newRow,
-                        site,
-                        'expressway',
-                        '高速代',
-                        expressway
+                row.querySelector(
+                    '.detail-quantity'
+                ).value = 1;
+
+
+                row.querySelector(
+                    '.detail-unit'
+                ).value = '式';
+
+
+                row.querySelector(
+                        '.detail-unit-price'
+                    ).value =
+                    Math.round(amount);
+
+
+                row.querySelector(
+                        '.detail-source-type'
+                    ).value =
+                    sourceType;
+
+                // 交通費・高速代・駐車場代は非課税
+                row.querySelector(
+                    '.detail-tax-type'
+                ).value = 'exempt';
+
+
+                row.querySelector(
+                    '.detail-contract-area'
+                ).classList.add(
+                    'hidden'
+                );
+
+
+                recalculateRow(row);
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | 明細行追加
+            |--------------------------------------------------------------------------
+            */
+
+            function addDetail(loadSiteList = true) {
+
+                const index =
+                    detailIndex++;
+
+                const html =
+                    detailTemplate.innerHTML
+                    .replaceAll(
+                        '__INDEX__',
+                        index
                     );
-                }
 
+                detailList.insertAdjacentHTML(
+                    'beforeend',
+                    html
+                );
 
-                /*
-                |--------------------------------------------------------------------------
-                | 駐車場代
-                |--------------------------------------------------------------------------
-                */
-
-                const parking =
-                    Number(data.parking) || 0;
-
-
-                if (parking > 0) {
-
-                    const newRow =
-                        addDetail(false);
-
-
-                    setupAutomaticCostRow(
-                        newRow,
-                        site,
-                        'parking',
-                        '駐車場代',
-                        parking
-                    );
-                }
-
+                const row =
+                    detailList.lastElementChild;
 
                 updateDetailNumber();
 
+                setupDetailEvents(row);
+
+                if (loadSiteList) {
+                    loadSites();
+                }
+
                 recalculateTotals();
 
-            } catch (error) {
+                return row;
 
-                console.error(error);
-
-                alert(
-                    '現場情報の取得に失敗しました。'
-                );
             }
 
-        }
 
-        /*
-        自動生成された費用明細
-        --------------------------------------------------------------------------
-        */
+            /*
+            |--------------------------------------------------------------------------
+            | 明細番号
+            |--------------------------------------------------------------------------
+            */
 
-        function setupAutomaticCostRow(
-            row,
-            site,
-            sourceType,
-            costName,
-            amount
-        ) {
+            function updateDetailNumber() {
 
-            row.querySelector(
-                    '.detail-site-select'
-                ).value =
-                site.id;
+                detailList
+                    .querySelectorAll('.detail-row')
+                    .forEach(function(row, index) {
 
+                        const number =
+                            row.querySelector(
+                                '.detail-number'
+                            );
 
-            row.querySelector(
-                    '.detail-site-hidden'
-                ).value =
-                site.id;
+                        number.textContent =
+                            index + 1;
 
+                    });
 
-            row.querySelector(
-                    '.detail-description'
-                ).value =
-                `${site.name} ${costName}`;
-
-
-            row.querySelector(
-                '.detail-quantity'
-            ).value = 1;
-
-
-            row.querySelector(
-                '.detail-unit'
-            ).value = '式';
-
-
-            row.querySelector(
-                    '.detail-unit-price'
-                ).value =
-                Math.round(amount);
-
-
-            row.querySelector(
-                    '.detail-source-type'
-                ).value =
-                sourceType;
-
-
-            row.querySelector(
-                '.detail-contract-area'
-            ).classList.add(
-                'hidden'
-            );
-
-
-            recalculateRow(row);
-
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | 明細行追加
-        |--------------------------------------------------------------------------
-        */
-
-        function addDetail(loadSiteList = true) {
-
-            const index =
-                detailIndex++;
-
-            const html =
-                detailTemplate.innerHTML
-                .replaceAll(
-                    '__INDEX__',
-                    index
-                );
-
-            detailList.insertAdjacentHTML(
-                'beforeend',
-                html
-            );
-
-            const row =
-                detailList.lastElementChild;
-
-            updateDetailNumber();
-
-            setupDetailEvents(row);
-
-            if (loadSiteList) {
-                loadSites();
             }
 
-            recalculateTotals();
 
-            return row;
+            /*
+            |--------------------------------------------------------------------------
+            | 明細イベント
+            |--------------------------------------------------------------------------
+            */
 
-        }
+            function setupDetailEvents(row) {
+
+                /*
+                |--------------------------------------------------------------
+                | 入力方式
+                |--------------------------------------------------------------
+                */
+
+                row.querySelectorAll(
+                    '.detail-input-mode'
+                ).forEach(function(radio) {
+
+                    radio.addEventListener(
+                        'change',
+                        function() {
+
+                            const siteArea =
+                                row.querySelector(
+                                    '.detail-site-area'
+                                );
+
+                            const manualArea =
+                                row.querySelector(
+                                    '.detail-manual-area'
+                                );
+
+                            const siteSelect =
+                                row.querySelector(
+                                    '.detail-site-select'
+                                );
+
+                            const manualInput =
+                                row.querySelector(
+                                    '.detail-manual-input'
+                                );
+
+                            const sourceType =
+                                row.querySelector(
+                                    '.detail-source-type'
+                                );
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | 明細番号
-        |--------------------------------------------------------------------------
-        */
+                            if (
+                                this.value === 'site'
+                            ) {
 
-        function updateDetailNumber() {
+                                siteArea.classList.remove(
+                                    'hidden'
+                                );
 
-            detailList
-                .querySelectorAll('.detail-row')
-                .forEach(function(row, index) {
+                                manualArea.classList.add(
+                                    'hidden'
+                                );
 
-                    const number =
-                        row.querySelector(
-                            '.detail-number'
-                        );
+                                siteSelect.disabled =
+                                    false;
 
-                    number.textContent =
-                        index + 1;
+                                sourceType.value =
+                                    'site';
+
+                            } else {
+
+                                siteArea.classList.add(
+                                    'hidden'
+                                );
+
+                                manualArea.classList.remove(
+                                    'hidden'
+                                );
+
+                                siteSelect.disabled =
+                                    true;
+
+                                sourceType.value =
+                                    'manual';
+
+
+                                const description =
+                                    row.querySelector(
+                                        '.detail-description'
+                                    );
+
+                                description.value =
+                                    manualInput.value;
+
+                            }
+
+                        }
+                    );
 
                 });
 
-        }
+
+                /*
+                |--------------------------------------------------------------
+                | 自由入力
+                |--------------------------------------------------------------
+                */
+
+                const manualInput =
+                    row.querySelector(
+                        '.detail-manual-input'
+                    );
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | 明細イベント
-        |--------------------------------------------------------------------------
-        */
-
-        function setupDetailEvents(row) {
-
-            /*
-            |--------------------------------------------------------------
-            | 入力方式
-            |--------------------------------------------------------------
-            */
-
-            row.querySelectorAll(
-                '.detail-input-mode'
-            ).forEach(function(radio) {
-
-                radio.addEventListener(
-                    'change',
+                manualInput.addEventListener(
+                    'input',
                     function() {
 
-                        const siteArea =
+                        const mode =
                             row.querySelector(
-                                '.detail-site-area'
-                            );
-
-                        const manualArea =
-                            row.querySelector(
-                                '.detail-manual-area'
-                            );
-
-                        const siteSelect =
-                            row.querySelector(
-                                '.detail-site-select'
-                            );
-
-                        const manualInput =
-                            row.querySelector(
-                                '.detail-manual-input'
-                            );
-
-                        const sourceType =
-                            row.querySelector(
-                                '.detail-source-type'
+                                '.detail-input-mode:checked'
                             );
 
 
                         if (
-                            this.value === 'site'
+                            mode &&
+                            mode.value === 'manual'
                         ) {
 
-                            siteArea.classList.remove(
-                                'hidden'
-                            );
-
-                            manualArea.classList.add(
-                                'hidden'
-                            );
-
-                            siteSelect.disabled =
-                                false;
-
-                            sourceType.value =
-                                'site';
-
-                        } else {
-
-                            siteArea.classList.add(
-                                'hidden'
-                            );
-
-                            manualArea.classList.remove(
-                                'hidden'
-                            );
-
-                            siteSelect.disabled =
-                                true;
-
-                            sourceType.value =
-                                'manual';
-
-
-                            const description =
-                                row.querySelector(
+                            row.querySelector(
                                     '.detail-description'
-                                );
-
-                            description.value =
-                                manualInput.value;
+                                ).value =
+                                this.value;
 
                         }
 
                     }
                 );
 
-            });
 
+                /*
+                |--------------------------------------------------------------
+                | 現場選択
+                |--------------------------------------------------------------
+                */
 
-            /*
-            |--------------------------------------------------------------
-            | 自由入力
-            |--------------------------------------------------------------
-            */
-
-            const manualInput =
-                row.querySelector(
-                    '.detail-manual-input'
-                );
-
-
-            manualInput.addEventListener(
-                'input',
-                function() {
-
-                    const mode =
-                        row.querySelector(
-                            '.detail-input-mode:checked'
-                        );
-
-
-                    if (
-                        mode &&
-                        mode.value === 'manual'
-                    ) {
-
-                        row.querySelector(
-                                '.detail-description'
-                            ).value =
-                            this.value;
-
-                    }
-
-                }
-            );
-
-
-            /*
-            |--------------------------------------------------------------
-            | 現場選択
-            |--------------------------------------------------------------
-            */
-
-            const siteSelect =
-                row.querySelector(
-                    '.detail-site-select'
-                );
-
-
-            siteSelect.addEventListener(
-                'change',
-                async function() {
-
-                    const siteId =
-                        this.value;
-
-
+                const siteSelect =
                     row.querySelector(
-                            '.detail-site-hidden'
-                        ).value =
-                        siteId;
-
-
-                    if (!siteId) {
-
-                        row.querySelector(
-                            '.detail-contract-area'
-                        ).classList.add(
-                            'hidden'
-                        );
-
-                        row.querySelector(
-                            '.detail-description'
-                        ).value = '';
-
-                        row.querySelector(
-                            '.detail-unit-price'
-                        ).value = 0;
-
-                        recalculateRow(row);
-                        recalculateTotals();
-
-                        return;
-                    }
-
-
-                    await loadSiteDetails(
-                        row,
-                        siteId
+                        '.detail-site-select'
                     );
 
-                }
-            );
 
-
-            /*
-            |--------------------------------------------------------------
-            | 数量・単価・税率
-            |--------------------------------------------------------------
-            */
-
-            row.querySelectorAll(
-                '.detail-quantity, .detail-unit-price, .detail-tax-type'
-            ).forEach(function(input) {
-
-                input.addEventListener(
-                    'input',
-                    function() {
-
-                        recalculateRow(row);
-                        recalculateTotals();
-
-                    }
-                );
-
-                input.addEventListener(
+                siteSelect.addEventListener(
                     'change',
-                    function() {
+                    async function() {
 
-                        recalculateRow(row);
-                        recalculateTotals();
-
-                    }
-                );
-
-            });
+                        const siteId =
+                            this.value;
 
 
-            /*
-            |--------------------------------------------------------------
-            | 出来高
-            |--------------------------------------------------------------
-            */
-
-            const progressRate =
-                row.querySelector(
-                    '.detail-progress-rate'
-                );
-
-            const remainingRate =
-                row.querySelector(
-                    '.detail-remaining-rate'
-                );
+                        row.querySelector(
+                                '.detail-site-hidden'
+                            ).value =
+                            siteId;
 
 
-            progressRate.addEventListener(
-                'input',
-                function() {
+                        if (!siteId) {
 
-                    const value =
-                        Number(this.value);
-
-                    if (
-                        Number.isFinite(value)
-                    ) {
-
-                        remainingRate.value =
-                            Math.max(
-                                0,
-                                100 - value
-                            ).toFixed(2);
-
-                    }
-
-
-                    recalculateRow(row);
-                    recalculateTotals();
-
-                }
-            );
-
-
-            remainingRate.addEventListener(
-                'input',
-                function() {
-
-                    const value =
-                        Number(this.value);
-
-                    if (
-                        Number.isFinite(value)
-                    ) {
-
-                        progressRate.value =
-                            Math.max(
-                                0,
-                                100 - value
-                            ).toFixed(2);
-
-                    }
-
-
-                    recalculateRow(row);
-                    recalculateTotals();
-
-                }
-            );
-
-
-            /*
-            |--------------------------------------------------------------
-            | 削除
-            |--------------------------------------------------------------
-            */
-
-            row.querySelector(
-                '.remove-detail'
-            ).addEventListener(
-                'click',
-                function() {
-
-                    const rows =
-                        detailList.querySelectorAll(
-                            '.detail-row'
-                        );
-
-
-                    if (rows.length <= 1) {
-
-                        alert(
-                            '請求内訳は1行以上必要です。'
-                        );
-
-                        return;
-                    }
-
-
-                    row.remove();
-
-                    updateDetailNumber();
-
-                    recalculateTotals();
-
-                }
-            );
-
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | 明細金額計算
-        |--------------------------------------------------------------------------
-        */
-
-        function recalculateRow(row) {
-
-            const quantity =
-                Number(
-                    row.querySelector(
-                        '.detail-quantity'
-                    ).value
-                ) || 0;
-
-
-            const unitPrice =
-                Number(
-                    row.querySelector(
-                        '.detail-unit-price'
-                    ).value
-                ) || 0;
-
-
-            const amount =
-                Math.round(
-                    quantity * unitPrice
-                );
-
-
-            row.querySelector(
-                    '.detail-amount'
-                ).textContent =
-                formatNumber(amount);
-
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | 合計計算
-        |--------------------------------------------------------------------------
-        */
-
-        function recalculateTotals() {
-
-            let taxableSubtotal = 0;
-            let exemptSubtotal = 0;
-
-
-            detailList
-                .querySelectorAll('.detail-row')
-                .forEach(function(row) {
-
-                    const quantity =
-                        Number(
                             row.querySelector(
-                                '.detail-quantity'
-                            ).value
-                        ) || 0;
+                                '.detail-contract-area'
+                            ).classList.add(
+                                'hidden'
+                            );
 
+                            row.querySelector(
+                                '.detail-description'
+                            ).value = '';
 
-                    const unitPrice =
-                        Number(
                             row.querySelector(
                                 '.detail-unit-price'
-                            ).value
-                        ) || 0;
+                            ).value = 0;
+
+                            recalculateRow(row);
+                            recalculateTotals();
+
+                            return;
+                        }
 
 
-                    const amount =
-                        Math.round(
-                            quantity * unitPrice
+                        await loadSiteDetails(
+                            row,
+                            siteId
                         );
 
-
-                    const taxType =
-                        row.querySelector(
-                            '.detail-tax-type'
-                        ).value;
-
-
-                    if (
-                        taxType === 'taxable'
-                    ) {
-
-                        taxableSubtotal += amount;
-
-                    } else {
-
-                        exemptSubtotal += amount;
-
                     }
+                );
+
+
+                /*
+                |--------------------------------------------------------------
+                | 数量・単価・税率
+                |--------------------------------------------------------------
+                */
+
+                row.querySelectorAll(
+                    '.detail-quantity, .detail-unit-price, .detail-tax-type'
+                ).forEach(function(input) {
+
+                    input.addEventListener(
+                        'input',
+                        function() {
+
+                            recalculateRow(row);
+                            recalculateTotals();
+
+                        }
+                    );
+
+                    input.addEventListener(
+                        'change',
+                        function() {
+
+                            recalculateRow(row);
+                            recalculateTotals();
+
+                        }
+                    );
 
                 });
 
 
-            const tax =
-                Math.floor(
-                    taxableSubtotal * 0.10
+                /*
+                |--------------------------------------------------------------
+                | 出来高
+                |--------------------------------------------------------------
+                */
+
+                const progressRate =
+                    row.querySelector(
+                        '.detail-progress-rate'
+                    );
+
+                const remainingRate =
+                    row.querySelector(
+                        '.detail-remaining-rate'
+                    );
+
+
+                progressRate.addEventListener(
+                    'input',
+                    function() {
+
+                        const value =
+                            Number(this.value);
+
+                        if (
+                            Number.isFinite(value)
+                        ) {
+
+                            remainingRate.value =
+                                Math.max(
+                                    0,
+                                    100 - value
+                                ).toFixed(2);
+
+                        }
+
+
+                        recalculateRow(row);
+                        recalculateTotals();
+
+                    }
                 );
 
 
-            const total =
-                taxableSubtotal +
-                exemptSubtotal +
-                tax;
+                remainingRate.addEventListener(
+                    'input',
+                    function() {
+
+                        const value =
+                            Number(this.value);
+
+                        if (
+                            Number.isFinite(value)
+                        ) {
+
+                            progressRate.value =
+                                Math.max(
+                                    0,
+                                    100 - value
+                                ).toFixed(2);
+
+                        }
 
 
-            document.getElementById(
-                    'taxable-subtotal'
-                ).textContent =
-                formatNumber(
-                    taxableSubtotal
+                        recalculateRow(row);
+                        recalculateTotals();
+
+                    }
                 );
 
 
-            document.getElementById(
-                    'exempt-subtotal'
-                ).textContent =
-                formatNumber(
-                    exemptSubtotal
+                /*
+                |--------------------------------------------------------------
+                | 削除
+                |--------------------------------------------------------------
+                */
+
+                row.querySelector(
+                    '.remove-detail'
+                ).addEventListener(
+                    'click',
+                    function() {
+
+                        const rows =
+                            detailList.querySelectorAll(
+                                '.detail-row'
+                            );
+
+
+                        if (rows.length <= 1) {
+
+                            alert(
+                                '請求内訳は1行以上必要です。'
+                            );
+
+                            return;
+                        }
+
+
+                        row.remove();
+
+                        updateDetailNumber();
+
+                        recalculateTotals();
+
+                    }
                 );
 
-
-            document.getElementById(
-                    'tax-total'
-                ).textContent =
-                formatNumber(
-                    tax
-                );
+            }
 
 
-            document.getElementById(
-                    'grand-total'
-                ).textContent =
-                formatNumber(
-                    total
-                );
+            /*
+            |--------------------------------------------------------------------------
+            | 明細金額計算
+            |--------------------------------------------------------------------------
+            */
 
-        }
+            function recalculateRow(row) {
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | 元請・請求月変更
-        |--------------------------------------------------------------------------
-        */
-
-        clientSelect.addEventListener(
-            'change',
-            loadSites
-        );
-
-        monthInput.addEventListener(
-            'change',
-            loadSites
-        );
+                const quantity =
+                    Number(
+                        row.querySelector(
+                            '.detail-quantity'
+                        ).value
+                    ) || 0;
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | 行追加
-        |--------------------------------------------------------------------------
-        */
+                const unitPrice =
+                    Number(
+                        row.querySelector(
+                            '.detail-unit-price'
+                        ).value
+                    ) || 0;
 
-        addDetailButtons.forEach(function(button) {
 
-            button.addEventListener(
-                'click',
-                addDetail
+                const amount =
+                    Math.round(
+                        quantity * unitPrice
+                    );
+
+
+                row.querySelector(
+                        '.detail-amount'
+                    ).textContent =
+                    formatNumber(amount);
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | 合計計算
+            |--------------------------------------------------------------------------
+            */
+
+            function recalculateTotals() {
+
+                let taxableSubtotal = 0;
+                let exemptSubtotal = 0;
+
+
+                detailList
+                    .querySelectorAll('.detail-row')
+                    .forEach(function(row) {
+
+                        const quantity =
+                            Number(
+                                row.querySelector(
+                                    '.detail-quantity'
+                                ).value
+                            ) || 0;
+
+
+                        const unitPrice =
+                            Number(
+                                row.querySelector(
+                                    '.detail-unit-price'
+                                ).value
+                            ) || 0;
+
+
+                        const amount =
+                            Math.round(
+                                quantity * unitPrice
+                            );
+
+
+                        const taxType =
+                            row.querySelector(
+                                '.detail-tax-type'
+                            ).value;
+
+
+                        if (
+                            taxType === 'taxable'
+                        ) {
+
+                            taxableSubtotal += amount;
+
+                        } else {
+
+                            exemptSubtotal += amount;
+
+                        }
+
+                    });
+
+
+                const tax =
+                    Math.floor(
+                        taxableSubtotal * 0.10
+                    );
+
+
+                const total =
+                    taxableSubtotal +
+                    exemptSubtotal +
+                    tax;
+
+
+                document.getElementById(
+                        'taxable-subtotal'
+                    ).textContent =
+                    formatNumber(
+                        taxableSubtotal
+                    );
+
+
+                document.getElementById(
+                        'exempt-subtotal'
+                    ).textContent =
+                    formatNumber(
+                        exemptSubtotal
+                    );
+
+
+                document.getElementById(
+                        'tax-total'
+                    ).textContent =
+                    formatNumber(
+                        tax
+                    );
+
+
+                document.getElementById(
+                        'grand-total'
+                    ).textContent =
+                    formatNumber(
+                        total
+                    );
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | 元請・請求月変更
+            |--------------------------------------------------------------------------
+            */
+
+            clientSelect.addEventListener(
+                'change',
+                loadSites
             );
 
-        });
+            monthInput.addEventListener(
+                'change',
+                loadSites
+            );
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | 初期状態
-        |--------------------------------------------------------------------------
-        */
+            /*
+            |--------------------------------------------------------------------------
+            | 行追加
+            |--------------------------------------------------------------------------
+            */
 
-        updateCoverLetterArea();
+            addDetailButtons.forEach(function(button) {
 
-        addDetail();
+                button.addEventListener(
+                    'click',
+                    addDetail
+                );
+
+            });
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | 初期状態
+            |--------------------------------------------------------------------------
+            */
+
+            updateCoverLetterArea();
+
+            addDetail();
 
         });
     </script>
