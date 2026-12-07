@@ -112,11 +112,15 @@ class AttendanceController extends Controller
                 $details->sum('work_allowance');
         }
 
+        // 月初から月末までの日付行を作成
+        $dailyRows = $this->buildDailyRows($details, $start, $end);
+
         return view('attendance.index', compact(
             'employees',
             'employeeId',
             'month',
             'details',
+            'dailyRows',
             'totalManHours',
             'totalOvertime',
             'totalTransportation',
@@ -214,11 +218,15 @@ class AttendanceController extends Controller
             $totalWorkAllowance = $details->sum('work_allowance');
         }
 
+        // 月初から月末までの日付行を作成
+        $dailyRows = $this->buildDailyRows($details, $start, $end);
+
         return compact(
             'employee',
             'month',
             'today',
             'details',
+            'dailyRows',
             'totalManHours',
             'totalOvertime',
             'totalTransportation',
@@ -228,5 +236,45 @@ class AttendanceController extends Controller
             'fixedAllowances',
             'fixedAllowanceTotal'
         );
+    }
+
+    /**
+     * 月間の日付行を作成
+     */
+    private function buildDailyRows($details, Carbon $start, Carbon $end): array
+    {
+        $groupedDetails = $details->groupBy(function ($detail) {
+            return $detail->dailyReport->work_date->format('Y-m-d');
+        });
+
+        $rows = [];
+
+        for (
+            $date = $start->copy();
+            $date->lte($end);
+            $date->addDay()
+        ) {
+            $dateKey = $date->format('Y-m-d');
+
+            $dayDetails = $groupedDetails->get($dateKey, collect());
+
+            if ($dayDetails->isEmpty()) {
+                $rows[] = [
+                    'date' => $date->copy(),
+                    'detail' => null,
+                ];
+
+                continue;
+            }
+
+            foreach ($dayDetails as $detail) {
+                $rows[] = [
+                    'date' => $date->copy(),
+                    'detail' => $detail,
+                ];
+            }
+        }
+
+        return $rows;
     }
 }

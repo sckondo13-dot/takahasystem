@@ -15,20 +15,36 @@
 
             <div>
                 <div class="mb-3">
-                <label class="block mb-1">
-                    名前
-                </label>
+                    <label class="block mb-1">
+                        名前
+                    </label>
 
-                <input type="text"
-                    name="name"
-                    class="w-full border rounded p-2"
-                    value="{{ old('name', $employee->name) }}">
+                    <input type="text"
+                        name="name"
+                        class="w-full border rounded p-2"
+                        value="{{ old('name', $employee->name) }}">
 
-                @error('name')
-                <div class="text-red-500 text-sm">
-                    {{ $message }}
+                    @error('name')
+                    <div class="text-red-500 text-sm">
+                        {{ $message }}
+                    </div>
+                    @enderror
                 </div>
-                @enderror
+                <div class="mb-3">
+                    <label class="block mb-1">
+                        本名（出勤簿表示用）
+                    </label>
+
+                    <input type="text"
+                        name="real_name"
+                        class="w-full border rounded p-2"
+                        value="{{ old('real_name', $employee->real_name) }}">
+
+                    @error('real_name')
+                    <div class="text-red-500 text-sm">
+                        {{ $message }}
+                    </div>
+                    @enderror
                 </div>
                 <div class="mb-3">
 

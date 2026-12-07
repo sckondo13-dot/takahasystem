@@ -9,6 +9,7 @@ class Employee extends Model
 {
     protected $fillable = [
         'name',
+        'real_name',
         'hire_date',
         'retirement_date',
     ];

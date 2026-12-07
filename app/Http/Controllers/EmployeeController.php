@@ -41,11 +41,13 @@ class EmployeeController extends Controller
     {
         $request->validate([
             'name' => 'required|max:255',
+            'real_name' => 'nullable|max:255',
             'hire_date' => 'required|date',
         ]);
 
         $employee = Employee::create([
             'name' => $request->name,
+            'real_name' => $request->real_name,
             'hire_date' => $request->hire_date,
             'retirement_date' => null,
         ]);
@@ -112,12 +114,14 @@ class EmployeeController extends Controller
     {
         $request->validate([
             'name' => 'required|max:255',
+            'real_name' => 'nullable|max:255',
             'hire_date' => 'required|date',
             'retirement_date' => 'nullable|date|after_or_equal:hire_date',
         ]);
 
         $employee->update([
             'name' => $request->name,
+            'real_name' => $request->real_name,
             'hire_date' => $request->hire_date,
             'retirement_date' => $request->retirement_date,
         ]);
