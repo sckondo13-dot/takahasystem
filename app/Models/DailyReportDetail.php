@@ -47,7 +47,13 @@ class DailyReportDetail extends Model
 
     public function getBreakHoursAttribute()
     {
-        $overtime = (float)$this->overtime_hours;
+        $manHours = (float) $this->man_hours;
+        $overtime = (float) $this->overtime_hours;
+
+        // 人工が1未満の場合は休憩時間なし
+        if ($manHours < 1) {
+            return 0;
+        }
 
         if ($overtime == 0) {
             return 2;
